@@ -180,3 +180,73 @@ function Write-MultipleRegisters {
         Write-Error "Response error $errCode"
     }
 }
+
+function Read-Coils {
+    param (
+        [Parameter(Mandatory=$true)][string]$Address,
+        [Parameter(Mandatory=$true)][uint16]$Port,
+        [Parameter(Mandatory=$true)][uint16]$Reference,
+        [Parameter(Mandatory=$true)][uint16]$Num,
+        [byte]$Slave = 1
+    )
+
+    $result = Send-ModbusCommand ReadCoil $Address $Port $Reference @($Num) $Slave
+    if ($result[7] -ne [ModbusFunction]::ReadCoil)
+    {
+        $errCode = $result[7]
+        Write-Error "Response error $errCode"
+        return $null
+    }
+    $length = $result[8]
+    for ($i = 0; $i -lt $length; $i = $i + 1)
+    {
+        [byte]$slice = $result[9 + $i]
+        $binary = [convert]::ToString($slice, 2)
+        '0' * (8 - $binary.Length) + $binary | Write-Output
+    }
+
+}
+
+function Read-DiscreteInputs {
+    param (
+        [Parameter(Mandatory=$true)][string]$Address,
+        [Parameter(Mandatory=$true)][uint16]$Port,
+        [Parameter(Mandatory=$true)][uint16]$Reference,
+        [Parameter(Mandatory=$true)][uint16]$Num,
+        [byte]$Slave = 1
+    )
+
+    $result = Send-ModbusCommand ReadDiscreteInputs $Address $Port $Reference @($Num) $Slave
+    if ($result[7] -ne [ModbusFunction]::ReadDiscreteInputs)
+    {
+        $errCode = $result[7]
+        Write-Error "Response error $errCode"
+        return $null
+    }
+    $length = $result[8]
+    for ($i = 0; $i -lt $length; $i = $i + 1)
+    {
+        [byte]$slice = $result[9 + $i]
+        $binary = [convert]::ToString($slice, 2)
+        '0' * (8 - $binary.Length) + $binary | Write-Output
+    }
+
+}
+
+function Write-SingleCoil {
+    param (
+        [Parameter(Mandatory=$true)][string]$Address,
+        [Parameter(Mandatory=$true)][uint16]$Port,
+        [Parameter(Mandatory=$true)][uint16]$Reference,
+        [Parameter(Mandatory=$true)][bool]$Status,
+        [byte]$Slave = 1
+    )
+
+    [uint16]$data = 0xFF00 * ([int]$Status)
+    $result = Send-ModbusCommand WriteSingleCoil $Address $Port $Reference @($data) $Slave
+    if ($result[7] -ne [ModbusFunction]::WriteSingleCoil)
+    {
+        $errCode = $result[7]
+        Write-Error "Response error $errCode"
+    }
+}
