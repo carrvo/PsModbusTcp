@@ -1,10 +1,22 @@
 Set-StrictMode -Version 5.0
 
+<#
+.LINK
+https://www.modbustools.com/modbus.html
+#>
 enum ModbusFunction {
+    ReadCoil = [byte]0x01
+    ReadDiscreteInputs = [byte]0x02
     ReadHoldingRegisters = [byte]0x03
     ReadInputRegisters = [byte]0x04
+    WriteSingleCoil = [byte]0x05
     WriteSingleRegister = [byte]0x06
+    WriteMultipleCoils = [byte]0x0F
     WriteMultipleRegisters = [byte]0x10
+    MaskWriteRegister = [byte]0x16
+    ReadWriteMultipleRegisters = [byte]0x17
+    ReadDeviceIdentification1 = [byte]0x2B
+    ReadDeviceIdentification2 = [byte]0x0E
 }
 
 function Send-ModbusCommand {
